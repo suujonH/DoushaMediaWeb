@@ -1,3 +1,26 @@
+# DoushaMediaWeb
+
+DoushaMedia 的 Web 客户端，基于 [jellyfin-vue](https://github.com/jellyfin/jellyfin-vue) 分支。连接普通 Jellyfin 服务器时与原版行为一致；连接 DoushaMediaBackend 时（登录后探测 `GET /dousha/v1/catalog/version`）额外启用：
+
+- Session（季）页面显示全部子项：视频、图片（网格 + 大图浏览）、音频（可直接播放的列表），按服务器的排序分组显示；
+- 媒体库按分类（Video / Music / Photo / Mixed）调整展示，排序默认使用“默认顺序”（目录中的 sortOrder）。
+
+总体设计见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（§7 扩展 API）。
+
+## 安装与运行
+
+需要 Node（版本见 `package.json` 的 `engines.node`）和 pnpm（由 corepack 按 `packageManager` 提供）。脚本会检查版本，缺少时从 nodejs.org 下载官方 Node 到用户目录（校验 SHA-256，不改动系统 Node），然后执行 `pnpm install`：
+
+```sh
+pwsh scripts/setup.ps1     # Windows
+scripts/setup.sh           # Linux / macOS
+corepack pnpm -C packages/frontend start   # 开发服务器
+```
+
+检查：`corepack pnpm lint`、`corepack pnpm check:types`、`corepack pnpm test`。Docker 镜像：`ghcr.io/suujonh/doushamediaweb`（master 为 `unstable`，`v*` 标签为正式版）。
+
+---
+
 <h1 align="center">Jellyfin Vue</h1>
 <h3 align="center">Part of the <a href="https://jellyfin.org">Jellyfin Project</a></h3>
 
