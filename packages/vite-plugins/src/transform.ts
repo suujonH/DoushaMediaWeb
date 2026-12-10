@@ -1,4 +1,4 @@
-import { extname, join } from 'node:path';
+import { extname, join, relative } from 'node:path';
 import type { Plugin, Rolldown } from 'vite';
 import { findUpSync } from 'find-up-simple';
 
@@ -37,7 +37,8 @@ export function JMonorepo(path: string, inputAttrs: Record<string, Record<string
             tag: 'script',
             attrs: {
               type: 'module',
-              src: value,
+              // Root-relative: an absolute path becomes a file:// URL on Windows in the dev server
+              src: `/${relative(path, value).replaceAll('\\', '/')}`,
               ...inputAttrs[key]
             },
             injectTo: 'head'
