@@ -5,13 +5,11 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  release:
-    types:
-      - released
-      - prereleased
   push:
     branches:
       - master
+    tags:
+      - 'v*'
     paths-ignore:
       - '**/*.md'
 
@@ -27,11 +25,8 @@ jobs:
       pull-requests: write
 
   main:
-    name: ${{ github.event_name == 'push' && 'Unstable 🚀⚠️' || 'Stable 🏷️✅' }}
+    name: ${{ github.ref_type == 'branch' && 'Unstable 🚀⚠️' || 'Stable 🏷️✅' }}
     uses: $/.github/workflows/__package.yml
-    secrets:
-      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
-      DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
     # Inherited by the jobs of __package.yml (see the PERMISSIONS note there):
     # id-token, attestations and artifact-metadata are needed for attestation publication,
     # packages for pushing the Docker images to GHCR in docker_merge
@@ -42,10 +37,11 @@ jobs:
       contents: read
       packages: write
     with:
-      commit: ${{ github.event_name == 'push' && github.sha }}
-      is_prerelease: ${{ github.event_name == 'release' && github.event.action == 'prereleased' }}
-      tag_name: ${{ github.event_name == 'release' && github.event.release.tag_name }}
-      push: ${{ github.repository == 'jellyfin/jellyfin-vue' }}
+      # Branch pushes publish "unstable" images, v* tags publish stable ones (pre-release when the tag has a '-')
+      commit: ${{ github.ref_type == 'branch' && github.sha || '' }}
+      is_prerelease: ${{ github.ref_type == 'tag' && contains(github.ref_name, '-') }}
+      tag_name: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+      push: ${{ github.repository == 'suujonH/DoushaMediaWeb' }}
 
   codeql:
     name: GitHub CodeQL 🔬

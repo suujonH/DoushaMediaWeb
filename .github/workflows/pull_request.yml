@@ -74,7 +74,8 @@ jobs:
 
   quality_checks:
     name: Quality checks 👌🧪
-    if: ${{ always() && !cancelled() }}
+    # DoushaMediaWeb runs its checks in ci.yml
+    if: ${{ always() && !cancelled() && github.repository == 'jellyfin/jellyfin-vue' }}
     uses: $/.github/workflows/__quality_checks.yml
     with:
       commit: ${{ github.event.pull_request.head.sha }}

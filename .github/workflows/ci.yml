@@ -1,0 +1,57 @@
+name: CI 🧪
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - master
+    tags:
+      - 'v*'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Build 🏗️
+            command: corepack pnpm --filter @jellyfin-vue/frontend build
+          - name: Lint 🧹
+            command: corepack pnpm lint
+          - name: Typecheck 🔎
+            command: corepack pnpm check:types
+          - name: Test 🧪
+            command: corepack pnpm test
+          - name: i18n 🌐
+            command: corepack pnpm i18n:check
+
+    steps:
+      - name: Checkout ⬇️
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          show-progress: false
+          persist-credentials: false
+
+      - name: Setup node environment ⚙️
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          check-latest: true
+
+      - name: Install dependencies 📦
+        run: corepack pnpm ci
+
+      - name: Run ${{ matrix.name }}
+        env:
+          COMMAND: ${{ matrix.command }}
+        run: $COMMAND

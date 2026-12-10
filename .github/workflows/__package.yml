@@ -26,14 +26,10 @@ on:
         required: false
         type: string
         default: '["amd64", "arm64"]'
-    secrets:
-      DOCKERHUB_USERNAME:
-        required: false
-      DOCKERHUB_TOKEN:
-        required: false
 
 env:
-  REGISTRY_IMAGE: jellyfin/jellyfin-vue
+  # DoushaMediaWeb images are published to GHCR only
+  REGISTRY_IMAGE: ghcr.io/suujonh/doushamediaweb
   RELEASE_TAG: stable
   PRERELEASE_TAG: stable-rc
   COMMIT_TAG: unstable
@@ -46,6 +42,8 @@ defaults:
 jobs:      
   tauri:
     name: Tauri for ${{ matrix.platform }} 🖥️
+    # The desktop app is not shipped by DoushaMediaWeb
+    if: ${{ github.repository == 'jellyfin/jellyfin-vue' }}
     strategy:
       fail-fast: false
       matrix:
@@ -152,41 +150,30 @@ jobs:
           STEP_SHA: ${{ steps.sha.outputs.sha }}
         run: |
           TG=""
-          
+
           # Stable release: No commit, is_prerelease=false
           if [[ -z "$INPUT_COMMIT" ]] && [[ "$INPUT_IS_PRERELEASE" == "false" ]]; then
             TG+="${REGISTRY_IMAGE}:latest"$'\n'
             TG+="${REGISTRY_IMAGE}:${RELEASE_TAG}"$'\n'
             if [[ -n "$INPUT_TAG_NAME" ]]; then
-              TG+="${REGISTRY_IMAGE}:${RELEASE_TAG}.${INPUT_TAG_NAME}"$'\n'
-            fi
-            TG+="ghcr.io/${REGISTRY_IMAGE}:latest"$'\n'
-            TG+="ghcr.io/${REGISTRY_IMAGE}:${RELEASE_TAG}"$'\n'
-            if [[ -n "$INPUT_TAG_NAME" ]]; then
-              TG+="ghcr.io/${REGISTRY_IMAGE}:${RELEASE_TAG}.${INPUT_TAG_NAME}"$'\n'
+              TG+="${REGISTRY_IMAGE}:${INPUT_TAG_NAME}"$'\n'
             fi
           fi
-          
+
           # Stable-rc release: No commit, is_prerelease=true
           if [[ -z "$INPUT_COMMIT" ]] && [[ "$INPUT_IS_PRERELEASE" == "true" ]]; then
             TG+="${REGISTRY_IMAGE}:${PRERELEASE_TAG}"$'\n'
             if [[ -n "$INPUT_TAG_NAME" ]]; then
-              TG+="${REGISTRY_IMAGE}:${PRERELEASE_TAG}.${INPUT_TAG_NAME}"$'\n'
-            fi
-            TG+="ghcr.io/${REGISTRY_IMAGE}:${PRERELEASE_TAG}"$'\n'
-            if [[ -n "$INPUT_TAG_NAME" ]]; then
-              TG+="ghcr.io/${REGISTRY_IMAGE}:${PRERELEASE_TAG}.${INPUT_TAG_NAME}"$'\n'
+              TG+="${REGISTRY_IMAGE}:${INPUT_TAG_NAME}"$'\n'
             fi
           fi
-          
+
           # Unstable release: Has commit hash
           if [[ -n "$INPUT_COMMIT" ]]; then
             TG+="${REGISTRY_IMAGE}:${COMMIT_TAG}"$'\n'
             TG+="${REGISTRY_IMAGE}:${COMMIT_TAG}.${STEP_DATE}.${STEP_SHA}"$'\n'
-            TG+="ghcr.io/${REGISTRY_IMAGE}:${COMMIT_TAG}"$'\n'
-            TG+="ghcr.io/${REGISTRY_IMAGE}:${COMMIT_TAG}.${STEP_DATE}.${STEP_SHA}"$'\n'
           fi
-          
+
           {
             echo "tags<<EOF"
             echo -e "$TG" | sed '/^$/d'
@@ -361,13 +348,6 @@ jobs:
           cache-binary: false
           cleanup: false
           version: latest
-
-      # Logins must run sequentially: both update the same Docker config file
-      - name: Login to Docker Hub 🔑
-        uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
 
       - name: Login to GitHub Container Registry 🔑
         uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0

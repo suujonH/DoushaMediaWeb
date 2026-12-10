@@ -50,5 +50,5 @@ WORKDIR "$ASSETS"
 EXPOSE 80
 
 # Set labels
-LABEL maintainer="Jellyfin Packaging Team - packaging@jellyfin.org"
-LABEL org.opencontainers.image.source="https://github.com/jellyfin/jellyfin-vue"
+LABEL org.opencontainers.image.source="https://github.com/suujonH/DoushaMediaWeb"
+LABEL org.opencontainers.image.description="DoushaMedia web client (jellyfin-vue fork)"
