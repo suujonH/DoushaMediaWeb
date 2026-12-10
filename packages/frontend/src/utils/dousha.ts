@@ -61,6 +61,39 @@ export interface DoushaItem {
   imageId?: string | null;
   width?: number | null;
   height?: number | null;
+  userData?: DoushaUserData | null;
+}
+
+export interface DoushaUserData {
+  played: boolean;
+  isFavorite: boolean;
+  playbackPositionTicks: number;
+}
+
+export interface DoushaTrack {
+  index: number;
+  url: string;
+  [key: string]: unknown;
+}
+
+/**
+ * Response of GET /items/{id}/media
+ */
+export interface DoushaMediaInfo {
+  masterUrl: string;
+  duration: number;
+  video: Record<string, unknown>[];
+  audio: DoushaTrack[];
+  subtitles: DoushaTrack[];
+  chapters: Record<string, unknown>[];
+  trickplay: {
+    width: number;
+    height: number;
+    tileColumns: number;
+    tileRows: number;
+    intervalMs: number;
+    tiles: { index: number; imageId: string }[];
+  }[];
 }
 
 export interface DoushaChildrenQuery {
@@ -251,9 +284,9 @@ export class DoushaClient {
   }
 
   /**
-   * Playback info (master URL, tracks, chapters, trickplay). Shape is owned by the Backend.
+   * Playback info (master URL, tracks, chapters, trickplay)
    */
-  public async getMedia<T = Record<string, unknown>>(id: string, signal?: AbortSignal): Promise<T> {
+  public async getMedia<T = DoushaMediaInfo>(id: string, signal?: AbortSignal): Promise<T> {
     return await this._get<T>(`/items/${encodeURIComponent(id)}/media`, undefined, signal);
   }
 
