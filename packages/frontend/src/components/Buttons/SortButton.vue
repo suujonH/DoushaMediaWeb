@@ -13,13 +13,16 @@
       v-if="!$vuetify.display.smAndDown"
       class="i-mdi:menu-down" />
     <JIcon
-      v-else-if="model.length === 0 || model[0] === items[0].value"
+      v-else-if="current === 'Default'"
+      class="i-mdi:sort" />
+    <JIcon
+      v-else-if="current === 'SortName'"
       class="i-mdi:sort-alphabetical-variant" />
     <JIcon
-      v-else-if="model[0] === items[1].value"
+      v-else-if="current === 'CommunityRating'"
       class="i-mdi:numeric-9-plus-box-outline" />
     <JIcon
-      v-else-if="model[0] === items[2].value"
+      v-else-if="current === 'PremiereDate'"
       class="i-mdi:calendar-range" />
     <VMenu :disabled="disabled">
       <VList
@@ -35,7 +38,14 @@
 import { computed, ref } from 'vue';
 import { useTranslation } from 'i18next-vue';
 
-const { ascending, disabled } = defineProps<{ ascending: boolean; disabled?: boolean }>();
+const { ascending, disabled, defaultOrder } = defineProps<{
+  ascending: boolean;
+  disabled?: boolean;
+  /**
+   * Offer (and start with) the server's own order (DoushaMedia catalog sortOrder)
+   */
+  defaultOrder?: boolean;
+}>();
 const emit = defineEmits<{
   change: [sortBy: string, ascendingOrder: boolean];
 }>();
@@ -45,6 +55,7 @@ const { t } = useTranslation();
 const model = ref<string[]>([]);
 
 const items = computed<Record<string, string>[]>(() => [
+  ...(defaultOrder ? [{ title: t('defaultOrder'), value: 'Default' }] : []),
   { title: t('name'), value: 'SortName' },
   { title: t('rating'), value: 'CommunityRating' },
   { title: t('releaseDate'), value: 'PremiereDate' },
@@ -54,6 +65,8 @@ const items = computed<Record<string, string>[]>(() => [
   { title: t('playCount'), value: 'PlayCount' },
   { title: t('runtime'), value: 'Runtime' }
 ]);
+
+const current = computed(() => model.value[0] ?? items.value[0]?.value);
 
 const sortingLabel = computed(() =>
   t('sortByType', {

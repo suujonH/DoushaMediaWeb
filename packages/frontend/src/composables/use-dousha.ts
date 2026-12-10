@@ -19,7 +19,7 @@ interface DoushaState {
 }
 
 const _state = shallowRef<DoushaState>();
-let _pending: { key: string; promise: Promise<DoushaState> } | undefined;
+const _pending = new Map<string, Promise<DoushaState>>();
 
 const _key = computed(() => {
   const server = remote.auth.currentServer.value;
@@ -50,6 +50,9 @@ export const doushaLibraries = computed(() =>
   isDoushaServer.value ? _state.value!.libraries : []
 );
 
+/**
+ * Probes the server and, when supported, loads the library categories
+ */
 async function _probe(key: string, client: DoushaClient): Promise<DoushaState> {
   const version = await client.probe();
   let libraries: DoushaLibrary[] = [];
@@ -78,11 +81,15 @@ export async function ensureDoushaProbe(): Promise<boolean> {
   }
 
   if (_state.value?.key !== key) {
-    if (_pending?.key !== key) {
-      _pending = { key, promise: _probe(key, client) };
+    let pending = _pending.get(key);
+
+    if (!pending) {
+      pending = _probe(key, client);
+      _pending.clear();
+      _pending.set(key, pending);
     }
 
-    const result = await _pending.promise;
+    const result = await pending;
 
     if (_key.value === result.key) {
       _state.value = result;

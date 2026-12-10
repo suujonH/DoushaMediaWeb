@@ -157,7 +157,8 @@
           <SeasonTabs
             v-if="item.Type === 'Series'"
             :seasons
-            :season-episodes />
+            :season-episodes
+            :dousha-client="isDousha ? doushaClient : undefined" />
         </VCol>
       </VRow>
     </template>
@@ -194,6 +195,7 @@ import { getItemDetailsLink, getMergedCrew } from '#/utils/items.ts';
 import { useBaseItem } from '#/composables/apis.ts';
 import { useItemBackdrop } from '#/composables/backdrop.ts';
 import { useItemPageTitle } from '#/composables/page-title.ts';
+import { doushaClient, ensureDoushaProbe } from '#/composables/use-dousha.ts';
 
 const route = useRoute('/(default)/series/[itemId]');
 
@@ -209,6 +211,8 @@ const [{ data: item }, { data: relatedItems }, { data: seasons }] = await Promis
     seriesId: route.params.itemId
   }))
 ]);
+
+const isDousha = await ensureDoushaProbe();
 
 const seasonsData = await Promise.all(seasons.value.map(s =>
   useBaseItem(getLibraryApi, 'getItems')(() => ({

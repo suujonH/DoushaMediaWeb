@@ -16,8 +16,13 @@
       <VWindowItem
         v-for="season in seasons"
         :key="season.Id">
+        <DoushaSessionChildren
+          v-if="doushaClient && season.Id"
+          :session-id="season.Id"
+          :client="doushaClient"
+          :episodes="seasonEpisodes.get(season.Id)" />
         <VList
-          v-if="seasonEpisodes && season.Id"
+          v-else-if="seasonEpisodes && season.Id"
           :lines="false"
           bg-color="transparent">
           <VListItem
@@ -58,6 +63,7 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import { shallowRef } from 'vue';
 import { getItemDetailsLink } from '#/utils/items.ts';
+import type { DoushaClient } from '#/utils/dousha.ts';
 
 interface Props {
   /**
@@ -68,8 +74,13 @@ interface Props {
    * SeasonEpisodes: Stores an array for each season containing all the season episodes
    */
   seasonEpisodes: Map<BaseItemDto['Id'], BaseItemDto[]>;
+  /**
+   * Set when the server supports the DoushaMedia extension API: seasons then show all
+   * their children (videos, images, audio)
+   */
+  doushaClient?: DoushaClient;
 }
 
-const { seasons, seasonEpisodes } = defineProps<Props>();
+const { seasons, seasonEpisodes, doushaClient } = defineProps<Props>();
 const currentTab = shallowRef(0);
 </script>

@@ -86,6 +86,7 @@
   "dateCreated": "创建日期",
   "datePlayed": "播放日期",
   "death": "死亡",
+  "defaultOrder": "默认顺序",
   "delete": "删除",
   "deleteAll": "删除全部",
   "deleteAllDevicesError": "删除所有设备时出错",

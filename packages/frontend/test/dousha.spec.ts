@@ -10,13 +10,19 @@ import {
   type DoushaItem
 } from '../src/utils/dousha.ts';
 
+/**
+ * JSON response for the fetch mock
+ */
 function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), {
+  return Response.json(body, {
     status,
     headers: { 'Content-Type': 'application/json' }
   });
 }
 
+/**
+ * Builds a minimal catalog item
+ */
 function item(id: string, kind: DoushaItem['kind'], sortOrder: number, name = id): DoushaItem {
   return { id, kind, sortOrder, name };
 }
@@ -31,45 +37,43 @@ describe('DoushaClient', () => {
   });
 
   test('sends the Jellyfin token header', async () => {
-    const fetchMock = vi.fn(async () => jsonResponse({ version: 3, generatedAt: 1 }));
-    const client = new DoushaClient({ baseUrl: 'http://s', token: 'abc', fetch: fetchMock });
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(jsonResponse({ version: 3, generatedAt: 1 })));
+    const client = new DoushaClient({ baseUrl: 'https://s', token: 'abc', fetch: fetchMock });
 
     await expect(client.getCatalogVersion()).resolves.toEqual({ version: 3, generatedAt: 1 });
 
     const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
 
-    expect(url).toBe('http://s/dousha/v1/catalog/version');
+    expect(url).toBe('https://s/dousha/v1/catalog/version');
     expect((init.headers as Record<string, string>).Authorization).toBe('MediaBrowser Token="abc"');
   });
 
   test('getChildren passes kinds and returns items in sortOrder', async () => {
-    const fetchMock = vi.fn(async () => jsonResponse({
+    const fetchMock = vi.fn<typeof fetch>(() => Promise.resolve(jsonResponse({
       items: [item('b', 'Image', 2), item('a', 'Video', 1), item('c', 'Audio', 0)]
-    }));
-    const client = new DoushaClient({ baseUrl: 'http://s', fetch: fetchMock });
+    })));
+    const client = new DoushaClient({ baseUrl: 'https://s', fetch: fetchMock });
     const children = await client.getChildren('x y', { kinds: ['Video', 'Image', 'Audio'] });
 
-    expect(fetchMock.mock.calls[0]![0]).toBe('http://s/dousha/v1/items/x%20y/children?kinds=Video%2CImage%2CAudio');
+    expect(fetchMock.mock.calls[0]![0]).toBe('https://s/dousha/v1/items/x%20y/children?kinds=Video%2CImage%2CAudio');
     expect(children.map(c => c.id)).toEqual(['c', 'a', 'b']);
   });
 
   test('throws DoushaApiError on HTTP errors', async () => {
-    const client = new DoushaClient({ baseUrl: 'http://s', fetch: async () => jsonResponse({}, 404) });
+    const client = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse({}, 404)) });
 
     await expect(client.getItem('1')).rejects.toBeInstanceOf(DoushaApiError);
     await expect(client.getItem('1')).rejects.toMatchObject({ status: 404 });
   });
 
   test('probe returns undefined for plain Jellyfin servers', async () => {
-    const notFound = new DoushaClient({ baseUrl: 'http://s', fetch: async () => jsonResponse({}, 404) });
+    const notFound = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse({}, 404)) });
     const networkError = new DoushaClient({
-      baseUrl: 'http://s',
-      fetch: async () => {
-        throw new TypeError('network');
-      }
+      baseUrl: 'https://s',
+      fetch: () => Promise.reject(new TypeError('network'))
     });
-    const wrongShape = new DoushaClient({ baseUrl: 'http://s', fetch: async () => jsonResponse({ foo: 1 }) });
-    const dousha = new DoushaClient({ baseUrl: 'http://s', fetch: async () => jsonResponse({ version: '7' }) });
+    const wrongShape = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse({ foo: 1 })) });
+    const dousha = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse({ version: '7' })) });
 
     await expect(notFound.probe()).resolves.toBeUndefined();
     await expect(networkError.probe()).resolves.toBeUndefined();
@@ -78,15 +82,15 @@ describe('DoushaClient', () => {
   });
 
   test('imageUrl carries the token as api_key', () => {
-    expect(new DoushaClient({ baseUrl: 'http://s', token: 'k' }).imageUrl('abc'))
-      .toBe('http://s/dousha/v1/images/abc?api_key=k');
-    expect(new DoushaClient({ baseUrl: 'http://s' }).imageUrl('abc'))
-      .toBe('http://s/dousha/v1/images/abc');
+    expect(new DoushaClient({ baseUrl: 'https://s', token: 'k' }).imageUrl('abc'))
+      .toBe('https://s/dousha/v1/images/abc?api_key=k');
+    expect(new DoushaClient({ baseUrl: 'https://s' }).imageUrl('abc'))
+      .toBe('https://s/dousha/v1/images/abc');
   });
 
   test('getLibraries accepts a bare array', async () => {
     const libs = [{ id: '1', name: 'A', category: 'Photo', sortOrder: 0 }];
-    const client = new DoushaClient({ baseUrl: 'http://s', fetch: async () => jsonResponse(libs) });
+    const client = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse(libs)) });
 
     await expect(client.getLibraries()).resolves.toEqual(libs);
   });

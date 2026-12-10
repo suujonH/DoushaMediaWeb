@@ -43,7 +43,7 @@ export interface DoushaItem {
   id: string;
   kind: DoushaItemKind;
   name: string;
-  sortOrder: number;
+  sortOrder?: number;
   libraryId?: string;
   parentId?: string | null;
   sortName?: string | null;
@@ -178,27 +178,15 @@ export class DoushaClient {
   private readonly _fetch: typeof fetch;
 
   public constructor(options: DoushaClientOptions) {
-    this._baseUrl = options.baseUrl.replace(/\/+$/, '');
-    this._token = options.token;
-    this._fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
-  }
+    let base = options.baseUrl.trim();
 
-  /**
-   * Full URL of an API path (path relative to /dousha/v1)
-   */
-  public url(path: string, query?: Record<string, string | undefined>): string {
-    const url = `${this._baseUrl}${DOUSHA_API_PREFIX}${path.startsWith('/') ? path : `/${path}`}`;
-    const params = new URLSearchParams();
-
-    for (const [key, value] of Object.entries(query ?? {})) {
-      if (value !== undefined && value !== '') {
-        params.set(key, value);
-      }
+    while (base.endsWith('/')) {
+      base = base.slice(0, -1);
     }
 
-    const qs = params.toString();
-
-    return qs ? `${url}?${qs}` : url;
+    this._baseUrl = base;
+    this._token = options.token;
+    this._fetch = options.fetch ?? fetch.bind(globalThis);
   }
 
   private async _get<T>(path: string, query?: Record<string, string | undefined>, signal?: AbortSignal): Promise<T> {
@@ -216,6 +204,26 @@ export class DoushaClient {
     }
 
     return await response.json() as T;
+  }
+
+  /**
+   * Full URL of an API path (path relative to /dousha/v1)
+   */
+  public url(path: string, query?: Record<string, string | undefined>): string {
+    const relative = path.startsWith('/') ? path : `/${path}`;
+    const url = `${this._baseUrl}${DOUSHA_API_PREFIX}${relative}`;
+    const params = new URLSearchParams();
+    const entries = Object.entries(query ?? {});
+
+    for (const [key, value] of entries) {
+      if (value !== undefined && value !== '') {
+        params.set(key, value);
+      }
+    }
+
+    const qs = params.toString();
+
+    return qs ? `${url}?${qs}` : url;
   }
 
   public async getCatalogVersion(signal?: AbortSignal): Promise<DoushaCatalogVersion> {
@@ -263,9 +271,11 @@ export class DoushaClient {
    */
   public async probe(signal?: AbortSignal): Promise<DoushaCatalogVersion | undefined> {
     try {
-      const info = await this.getCatalogVersion(signal);
+      const info: unknown = await this.getCatalogVersion(signal);
 
-      return info && typeof info === 'object' && 'version' in info ? info : undefined;
+      return typeof info === 'object' && info !== null && 'version' in info
+        ? info as DoushaCatalogVersion
+        : undefined;
     } catch {
       return undefined;
     }

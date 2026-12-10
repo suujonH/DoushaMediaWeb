@@ -89,6 +89,7 @@
   "dateCreated": "Date created",
   "datePlayed": "Date played",
   "death": "Died",
+  "defaultOrder": "Default order",
   "delete": "Delete",
   "deleteAll": "Delete all",
   "deleteAllDevicesError": "Error deleting all devices",

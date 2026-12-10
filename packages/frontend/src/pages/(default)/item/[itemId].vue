@@ -274,6 +274,14 @@
           cols="12">
           <CollectionTabs :items="childItems" />
         </VCol>
+        <VCol
+          v-if="item.Type === 'Season' && isDousha && doushaClient && item.Id"
+          cols="12">
+          <DoushaSessionChildren
+            :session-id="item.Id"
+            :client="doushaClient"
+            :episodes="childItems" />
+        </VCol>
         <VCol cols="12">
           <RelatedItems :related-items="relatedItems" />
         </VCol>
@@ -309,6 +317,7 @@ import { getItemizedSelect } from '#/utils/forms.ts';
 import { useBaseItem } from '#/composables/apis.ts';
 import { useItemBackdrop } from '#/composables/backdrop.ts';
 import { useItemPageTitle } from '#/composables/page-title.ts';
+import { doushaClient, ensureDoushaProbe } from '#/composables/use-dousha.ts';
 
 const route = useRoute('/(default)/item/[itemId]');
 
@@ -328,6 +337,8 @@ const [
     parentId: route.params.itemId
   }))
 ]);
+
+const isDousha = await ensureDoushaProbe();
 
 const { data: currentSeries } = await useBaseItem(getLibraryApi, 'getItem')(() => ({
   itemId: item.value.SeriesId ?? ''

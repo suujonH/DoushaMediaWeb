@@ -29,6 +29,8 @@ declare module 'vue' {
     CommitLink: typeof import('./../../src/components/Layout/Navigation/CommitLink.vue')['default']
     ConfirmDialog: typeof import('./../../src/components/Dialogs/ConfirmDialog.vue')['default']
     DateInput: typeof import('./../../src/components/Item/Metadata/DateInput.vue')['default']
+    DoushaImageGallery: typeof import('./../../src/components/Dousha/DoushaImageGallery.vue')['default']
+    DoushaSessionChildren: typeof import('./../../src/components/Dousha/DoushaSessionChildren.vue')['default']
     DraggableQueue: typeof import('./../../src/components/Playback/DraggableQueue.vue')['default']
     FilterButton: typeof import('./../../src/components/Buttons/FilterButton.vue')['default']
     FontSelector: typeof import('./../../src/components/Selectors/FontSelector.vue')['default']

@@ -37,6 +37,7 @@
       <SortButton
         v-if="isSortable"
         :ascending="sortAscending"
+        :default-order="isDousha"
         @change="onChangeSort" />
       <FilterButton
         v-if="library && viewType && isSortable"
@@ -80,6 +81,7 @@ import { useRoute } from 'vue-router';
 import { useBaseItem } from '#/composables/apis.ts';
 import type { Filters } from '#/components/Buttons/FilterButton.vue';
 import { useItemPageTitle } from '#/composables/page-title.ts';
+import { ensureDoushaProbe, getDoushaLibrary } from '#/composables/use-dousha.ts';
 
 const { t } = useTranslation();
 const route = useRoute('/(default)/library/[itemId]');
@@ -122,6 +124,18 @@ function onChangeFilter(changedFilters: Filters): void {
   filters.value = changedFilters;
 }
 
+const isDousha = await ensureDoushaProbe();
+/**
+ * DoushaMedia library category (presentation only). Photo and Mixed libraries list
+ * their direct children of every kind instead of a single item type.
+ */
+const doushaCategory = computed(() =>
+  isDousha ? getDoushaLibrary(route.params.itemId)?.category : undefined
+);
+const isFlatLibrary = computed(() =>
+  doushaCategory.value === 'Photo' || doushaCategory.value === 'Mixed'
+);
+
 const { data: libraryQuery } = await useBaseItem(getLibraryApi, 'getItems')(() => ({
   ids: [route.params.itemId]
 }));
@@ -132,7 +146,9 @@ const viewType = computed({
       return innerItemKind.value;
     }
 
-    return library.value.CollectionType ? COLLECTION_TYPES_MAPPINGS[library.value.CollectionType] : undefined;
+    return library.value.CollectionType && !isFlatLibrary.value
+      ? COLLECTION_TYPES_MAPPINGS[library.value.CollectionType]
+      : undefined;
   },
   set(newVal) {
     innerItemKind.value = newVal;
@@ -144,28 +160,36 @@ const hasFilters = computed(() =>
 );
 const hasViewTypes = computed(
   () =>
-    library.value.CollectionType === 'movies'
-    || library.value.CollectionType === 'music'
-    || library.value.CollectionType === 'tvshows'
+    !isFlatLibrary.value
+    && ['movies', 'music', 'tvshows'].includes(library.value.CollectionType ?? '')
 );
 const isSortable = computed(
-  () =>
-    viewType.value
+  () => {
+    /**
+     * Flat (DoushaMedia Photo / Mixed) libraries can always be sorted
+     */
+    if (isFlatLibrary.value && !viewType.value) {
+      return true;
+    }
+
+    return viewType.value
     /**
      * Not everything is sortable, so depending on what we're showing, we need to hide the sort menu.
      * Reusing this as "isFilterable" too, since these seem to go hand in hand for now.
      */
-    && ![
-      'MusicArtist',
-      'Person',
-      'Genre',
-      'MusicGenre',
-      'Studio'
-    ].includes(viewType.value)
+      && ![
+        'MusicArtist',
+        'Person',
+        'Genre',
+        'MusicGenre',
+        'Studio'
+      ].includes(viewType.value);
+  }
 );
 
 const recursive = computed(() =>
-  library.value.CollectionType === 'homevideos'
+  isFlatLibrary.value
+  || library.value.CollectionType === 'homevideos'
   || library.value.Type === 'Folder'
   || (library.value.Type === 'CollectionFolder'
     && !('CollectionType' in library.value))
@@ -205,7 +229,7 @@ const { loading, data: items } = await useBaseItem(api, method)(() => ({
   personTypes: viewType.value === 'Person' ? ['Actor'] : undefined,
   includeItemTypes: viewType.value ? [viewType.value] : undefined,
   sortOrder: [sortAscending.value ? SortOrder.Ascending : SortOrder.Descending],
-  sortBy: [sortBy.value ?? 'SortName'],
+  sortBy: [sortBy.value ?? (isDousha ? 'Default' : 'SortName')],
   recursive: recursive.value,
   filters: filters.value.status,
   genres: filters.value.genres,
