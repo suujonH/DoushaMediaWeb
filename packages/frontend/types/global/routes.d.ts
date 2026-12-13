@@ -42,22 +42,14 @@ declare module 'vue-router/auto-routes' {
       | '/(default)/genre/[itemId]'
       | '/(default)/item/[itemId]'
       | '/(default)/library/[itemId]'
-      | '/(default)/metadata'
       | '/(default)/musicalbum/[itemId]'
       | '/(default)/person/[itemId]'
       | '/(default)/search'
       | '/(default)/series/[itemId]'
       | '/(default)/settings/'
       | '/(default)/settings/account'
-      | '/(default)/settings/apikeys'
-      | '/(default)/settings/devices'
       | '/(default)/settings/home-screen'
-      | '/(default)/settings/logs-and-activity'
-      | '/(default)/settings/server'
       | '/(default)/settings/subtitles'
-      | '/(default)/settings/users/'
-      | '/(default)/settings/users/[id]'
-      | '/(default)/settings/users/new'
     >,
     '/(default)/': RouteRecordInfo<
       '/(default)/',
@@ -99,13 +91,6 @@ declare module 'vue-router/auto-routes' {
       '/library/:itemId',
       { itemId: ParamValue<true> },
       { itemId: ParamValue<false> },
-      | never
-    >,
-    '/(default)/metadata': RouteRecordInfo<
-      '/(default)/metadata',
-      '/metadata',
-      Record<never, never>,
-      Record<never, never>,
       | never
     >,
     '/(default)/musicalbum/[itemId]': RouteRecordInfo<
@@ -150,20 +135,6 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/(default)/settings/apikeys': RouteRecordInfo<
-      '/(default)/settings/apikeys',
-      '/settings/apikeys',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/(default)/settings/devices': RouteRecordInfo<
-      '/(default)/settings/devices',
-      '/settings/devices',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/(default)/settings/home-screen': RouteRecordInfo<
       '/(default)/settings/home-screen',
       '/settings/home-screen',
@@ -171,44 +142,9 @@ declare module 'vue-router/auto-routes' {
       Record<never, never>,
       | never
     >,
-    '/(default)/settings/logs-and-activity': RouteRecordInfo<
-      '/(default)/settings/logs-and-activity',
-      '/settings/logs-and-activity',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/(default)/settings/server': RouteRecordInfo<
-      '/(default)/settings/server',
-      '/settings/server',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
     '/(default)/settings/subtitles': RouteRecordInfo<
       '/(default)/settings/subtitles',
       '/settings/subtitles',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/(default)/settings/users/': RouteRecordInfo<
-      '/(default)/settings/users/',
-      '/settings/users',
-      Record<never, never>,
-      Record<never, never>,
-      | never
-    >,
-    '/(default)/settings/users/[id]': RouteRecordInfo<
-      '/(default)/settings/users/[id]',
-      '/settings/users/:id',
-      { id: ParamValue<true> },
-      { id: ParamValue<false> },
-      | never
-    >,
-    '/(default)/settings/users/new': RouteRecordInfo<
-      '/(default)/settings/users/new',
-      '/settings/users/new',
       Record<never, never>,
       Record<never, never>,
       | never
@@ -295,22 +231,14 @@ declare module 'vue-router/auto-routes' {
         | '/(default)/genre/[itemId]'
         | '/(default)/item/[itemId]'
         | '/(default)/library/[itemId]'
-        | '/(default)/metadata'
         | '/(default)/musicalbum/[itemId]'
         | '/(default)/person/[itemId]'
         | '/(default)/search'
         | '/(default)/series/[itemId]'
         | '/(default)/settings/'
         | '/(default)/settings/account'
-        | '/(default)/settings/apikeys'
-        | '/(default)/settings/devices'
         | '/(default)/settings/home-screen'
-        | '/(default)/settings/logs-and-activity'
-        | '/(default)/settings/server'
         | '/(default)/settings/subtitles'
-        | '/(default)/settings/users/'
-        | '/(default)/settings/users/[id]'
-        | '/(default)/settings/users/new'
       views:
         | 'default'
       pathParamNames:
@@ -364,14 +292,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | 'itemId'
     }
-    'src/pages/(default)/metadata.vue': {
-      routes:
-        | '/(default)/metadata'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/(default)/musicalbum/[itemId].vue': {
       routes:
         | '/(default)/musicalbum/[itemId]'
@@ -420,22 +340,6 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/(default)/settings/apikeys.vue': {
-      routes:
-        | '/(default)/settings/apikeys'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/(default)/settings/devices.vue': {
-      routes:
-        | '/(default)/settings/devices'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/(default)/settings/home-screen.vue': {
       routes:
         | '/(default)/settings/home-screen'
@@ -444,49 +348,9 @@ declare module 'vue-router/auto-routes' {
       pathParamNames:
         | never
     }
-    'src/pages/(default)/settings/logs-and-activity.vue': {
-      routes:
-        | '/(default)/settings/logs-and-activity'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/(default)/settings/server.vue': {
-      routes:
-        | '/(default)/settings/server'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
     'src/pages/(default)/settings/subtitles.vue': {
       routes:
         | '/(default)/settings/subtitles'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/(default)/settings/users/index.vue': {
-      routes:
-        | '/(default)/settings/users/'
-      views:
-        | never
-      pathParamNames:
-        | never
-    }
-    'src/pages/(default)/settings/users/[id].vue': {
-      routes:
-        | '/(default)/settings/users/[id]'
-      views:
-        | never
-      pathParamNames:
-        | 'id'
-    }
-    'src/pages/(default)/settings/users/new.vue': {
-      routes:
-        | '/(default)/settings/users/new'
       views:
         | never
       pathParamNames:

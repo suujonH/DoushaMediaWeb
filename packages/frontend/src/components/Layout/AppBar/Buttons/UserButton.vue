@@ -19,14 +19,6 @@
                 {{ auth.currentUser.value.Name }}
               </VListItemTitle>
             </template>
-            <template
-              v-if="auth.currentUser.value.Policy?.IsAdministrator"
-              #subtitle>
-              <VListItemSubtitle>
-                {{ $t('administrator') }}
-                <JIcon class="i-mdi:key-chain uno-text-sm" />
-              </VListItemSubtitle>
-            </template>
           </VListItem>
           <VDivider class="uno-my-2" />
           <VListItem
@@ -65,36 +57,20 @@ const router = useRouter();
 const auth = remote.auth;
 const { t } = useTranslation();
 
-const menuItems = computed<MenuItem[]>(() => {
-  const menuItems = [];
-
-  if (auth.currentUser.value?.Policy?.IsAdministrator) {
-    menuItems.push({
-      title: t('metadataEditor'),
-      icon: 'i-mdi:pencil',
-      action: async (): Promise<void> => {
-        await router.push('/metadata');
-      }
-    });
-  }
-
-  menuItems.push(
-    {
-      title: t('settings'),
-      icon: 'i-mdi:cog',
-      action: async (): Promise<void> => {
-        await router.push('/settings');
-      }
-    },
-    {
-      title: t('logout'),
-      icon: 'i-mdi:logout',
-      action: async (): Promise<void> => {
-        await auth.logoutCurrentUser();
-      }
+const menuItems = computed<MenuItem[]>(() => [
+  {
+    title: t('settings'),
+    icon: 'i-mdi:cog',
+    action: (): void => {
+      void router.push('/settings');
     }
-  );
-
-  return menuItems;
-});
+  },
+  {
+    title: t('logout'),
+    icon: 'i-mdi:logout',
+    action: (): void => {
+      void auth.logoutCurrentUser();
+    }
+  }
+]);
 </script>

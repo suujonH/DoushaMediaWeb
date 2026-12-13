@@ -37,18 +37,6 @@
       </VList>
     </VMenu>
   </VBtn>
-  <MetadataEditorDialog
-    v-if="metadataDialog && itemId"
-    :item-id="itemId"
-    @close="metadataDialog = false" />
-  <RefreshMetadataDialog
-    v-if="refreshDialog && item.Id"
-    :item="item"
-    @close="refreshDialog = false" />
-  <IdentifyDialog
-    v-if="identifyItemDialog && item.Id"
-    :item="item"
-    @close="identifyItemDialog = false" />
   <MediaDetailDialog
     v-if="mediaInfoDialog && item.Id"
     :item="item"
@@ -61,21 +49,16 @@ import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client';
 import { useClipboard, useEventListener } from '@vueuse/core';
 import { computed, getCurrentInstance, onMounted, shallowRef, useId, watch } from 'vue';
 import { useTranslation } from 'i18next-vue';
-import { useRoute, useRouter } from 'vue-router';
-import { isNil, isStr } from '@jellyfin-vue/shared/validation';
+import { isStr } from '@jellyfin-vue/shared/validation';
 import {
-  canIdentify,
   canInstantMix,
-  canRefreshMetadata,
   canResume,
   getItemDownloadUrl,
   getItemIdFromSourceIndex,
   getItemSeasonDownloadMap,
   getItemSeriesDownloadMap
 } from '#/utils/items.ts';
-import { taskManager } from '#/store/task-manager.ts';
 import { playbackManager } from '#/store/playback-manager.ts';
-import { apiStore } from '#/store/dbs/api/index.ts';
 import { remote } from '#/plugins/remote/index.ts';
 import { useSnackbar } from '#/composables/use-snackbar.ts';
 import { useConfirmDialog } from '#/composables/use-confirm-dialog.ts';
@@ -109,8 +92,6 @@ const emit = defineEmits<{
 
 const { t } = useTranslation();
 const instanceId = useId();
-const router = useRouter();
-const route = useRoute();
 
 const parent = getCurrentInstance()?.parent;
 /**
@@ -131,38 +112,15 @@ const itemId = computed(
 );
 const positionX = shallowRef<number | undefined>();
 const positionY = shallowRef<number | undefined>();
-const metadataDialog = shallowRef(false);
-const refreshDialog = shallowRef(false);
-const identifyItemDialog = shallowRef(false);
 const mediaInfoDialog = shallowRef(false);
 
-const isActive = computed(() => show.value || metadataDialog.value || refreshDialog.value || identifyItemDialog.value || mediaInfoDialog.value);
+const isActive = computed(() => show.value || mediaInfoDialog.value);
 
 watch(isActive, newVal =>
   emit(newVal ? 'active' : 'inactive')
 );
 
 const errorMessage = t('anErrorHappened');
-const isItemRefreshing = computed(
-  () => !isNil(taskManager.getTask(item.Id ?? ''))
-);
-const itemDeletionName = computed(() => {
-  const parentName = item.Name ?? undefined;
-  const mediaSource = item.MediaSources?.[mediaSourceIndex ?? -1];
-
-  if (mediaSource?.Name) {
-    let name = mediaSource.Name;
-
-    if (parentName) {
-      name = `${parentName} - ${name}`;
-    }
-
-    return name;
-  }
-
-  return parentName;
-});
-
 /**
  * == ACTIONS ==
  */
@@ -251,59 +209,6 @@ const mediaInfoAction = {
   icon: 'i-mdi:information',
   action: (): void => {
     mediaInfoDialog.value = true;
-  }
-};
-const refreshAction = {
-  title: t('refreshMetadata'),
-  icon: 'i-mdi:refresh',
-  action: (): void => {
-    refreshDialog.value = true;
-  },
-  disabled: isItemRefreshing.value
-};
-const editMetadataAction = {
-  title: t('editMetadata'),
-  icon: 'i-mdi:pencil-outline',
-  action: (): void => {
-    metadataDialog.value = true;
-  }
-};
-const deleteItemAction = {
-  title: t('deleteItem'),
-  icon: 'i-mdi:delete',
-  action: async (): Promise<void> => {
-    await useConfirmDialog(
-      async () => {
-        if (!itemId.value) {
-          return;
-        }
-
-        try {
-          await apiStore.itemDelete(itemId.value);
-
-          if (itemId.value === item.Id && route.fullPath.includes(itemId.value)) {
-            await router.replace('/');
-          }
-        } catch (error) {
-          console.error(error);
-
-          useSnackbar(errorMessage, 'error');
-        }
-      },
-      {
-        title: t('deleteItem'),
-        text: t('deleteItemDescription'),
-        subtitle: itemDeletionName.value,
-        confirmText: t('delete')
-      }
-    );
-  }
-};
-const identifyItemAction = {
-  title: t('identify'),
-  icon: 'i-mdi:cloud-search',
-  action: (): void => {
-    identifyItemDialog.value = true;
   }
 };
 const copyDownloadURLAction = {
@@ -453,25 +358,6 @@ function getLibraryOptions(): MenuOption[] {
 
   if (item.MediaSources) {
     libraryOptions.push(mediaInfoAction);
-  }
-
-  if (canRefreshMetadata(item)) {
-    libraryOptions.push(refreshAction);
-  }
-
-  if (remote.auth.currentUser.value?.Policy?.IsAdministrator) {
-    libraryOptions.push(editMetadataAction);
-
-    if (canIdentify(item)) {
-      libraryOptions.push(identifyItemAction);
-    }
-  }
-
-  if (
-    remote.auth.currentUser.value?.Policy?.EnableContentDeletion
-    || remote.auth.currentUser.value?.Policy?.EnableContentDeletionFromFolders
-  ) {
-    libraryOptions.push(deleteItemAction);
   }
 
   return libraryOptions;

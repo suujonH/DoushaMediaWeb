@@ -222,28 +222,6 @@ export function getShapeFromItemType(
 }
 
 /**
- * Determine if an item can be identified.
- *
- * @param item - The item to be checked.
- * @returns Whether the item can be identified or not.
- */
-export function canIdentify(item: BaseItemDto): boolean {
-  const valid = [
-    'Book',
-    'BoxSet',
-    'Movie',
-    'MusicAlbum',
-    'MusicArtist',
-    'MusicVideo',
-    'Person',
-    'Series',
-    'Trailer'
-  ];
-
-  return valid.includes(item.Type ?? '');
-}
-
-/**
  * Test if the passed item can be played by one of the players in the client.
  *
  * @param item - The item to be tested for playback support
@@ -308,28 +286,6 @@ export function canMarkWatched(item: BaseItemDto): boolean {
 export function canInstantMix(item: BaseItemDto): boolean {
   return ['Audio', 'MusicAlbum', 'MusicArtist', 'MusicGenre'].includes(
     item.Type ?? ''
-  );
-}
-
-/**
- * Check if an item's metadata can be refreshed.
- */
-export function canRefreshMetadata(item: BaseItemDto): boolean {
-  const invalidRefreshType = ['Timer', 'SeriesTimer', 'Program', 'TvChannel'];
-
-  if (item.CollectionType === 'livetv') {
-    return false;
-  }
-
-  const incompleteRecording
-    = item.Type === BaseItemKind.Recording && item.Status !== 'Completed';
-  const IsAdministrator
-    = remote.auth.currentUser.value?.Policy?.IsAdministrator ?? false;
-
-  return (
-    IsAdministrator
-    && !incompleteRecording
-    && !invalidRefreshType.includes(item.Type ?? '')
   );
 }
 

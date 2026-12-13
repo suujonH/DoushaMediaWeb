@@ -8,10 +8,7 @@
         lg="4"
         class="uno-py-4">
         <div
-          v-if="
-            remote.auth.currentServer.value &&
-              $remote.auth.currentUser?.value?.Policy?.IsAdministrator
-          ">
+          v-if="remote.auth.currentServer.value">
           <JImg
             class="uno-h-25"
             src="/icon.svg"
@@ -72,38 +69,6 @@
             </VListItem>
           </VItemGroup>
         </VList>
-        <!-- Administrator settings -->
-        <div v-if="$remote.auth.currentUser.value?.Policy?.IsAdministrator">
-          <VList
-            v-for="(adminSection, index) in adminSections"
-            :key="`admin-section-${index}`"
-            class="uno-mb-4 uno-overflow-y-hidden">
-            <VItemGroup>
-              <VListItem
-                v-for="adminItem in adminSection"
-                :key="adminItem.name"
-                :to="adminItem.link"
-                :disabled="!adminItem.link">
-                <template #prepend>
-                  <VAvatar>
-                    <JIcon :class="adminItem.icon" />
-                  </VAvatar>
-                </template>
-                <VListItemTitle>
-                  {{ adminItem.name }}
-                </VListItemTitle>
-                <VListItemSubtitle>
-                  {{ adminItem.description }}
-                </VListItemSubtitle>
-                <template #append>
-                  <VListItemAction>
-                    <JIcon class="i-mdi:chevron-right" />
-                  </VListItemAction>
-                </template>
-              </VListItem>
-            </VItemGroup>
-          </VList>
-        </div>
         <AboutLinks v-if="$vuetify.display.mobile" />
       </VCol>
     </VRow>
@@ -162,97 +127,6 @@ const userItems = computed<MenuOptions[]>(() => {
       description: t('subtitlesSettingsDescription'),
       link: '/settings/subtitles'
     }
-  ];
-});
-
-const adminSections = computed<MenuOptions[][]>(() => {
-  return [
-    [
-      {
-        icon: 'i-mdi:server',
-        name: t('server'),
-        description: t('serverSettingsDescription'),
-        link: '/settings/server'
-      },
-      {
-        icon: 'i-mdi:devices',
-        name: t('devices'),
-        description: t('devicesSettingsDescription'),
-        link: '/settings/devices'
-      },
-      {
-        icon: 'i-mdi:library-shelves',
-        name: t('libraries'),
-        description: t('librariesSettingsDescription'),
-        link: undefined
-      }
-    ],
-    [
-      {
-        icon: 'i-mdi:account-multiple',
-        name: t('users'),
-        description: t('userSettingsDescription'),
-        link: '/settings/users'
-      },
-      {
-        icon: 'i-mdi:key-chain',
-        name: t('apiKeys'),
-        description: t('apiKeysSettingsDescription'),
-        link: '/settings/apikeys'
-      }
-    ],
-    [
-      {
-        icon: 'i-mdi:play-network',
-        name: t('transcodingAndStreaming'),
-        description: t('transcodingSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:dlna',
-        name: t('dlna'),
-        description: t('dlnaSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:television-classic',
-        name: t('liveTv'),
-        description: t('liveTvSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:network',
-        name: t('networking'),
-        description: t('networkingSettingsDescription'),
-        link: undefined
-      }
-    ],
-    [
-      {
-        icon: 'i-mdi:puzzle',
-        name: t('plugins'),
-        description: t('pluginsSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:calendar-clock',
-        name: t('scheduledTasks'),
-        description: t('scheduledTasksSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:bell',
-        name: t('notifications'),
-        description: t('notificationsSettingsDescription'),
-        link: undefined
-      },
-      {
-        icon: 'i-mdi:text-box',
-        name: t('logsAndActivity'),
-        description: t('logsAndActivitySettingsDescription'),
-        link: '/settings/logs-and-activity'
-      }
-    ]
   ];
 });
 </script>
