@@ -293,9 +293,13 @@ export class DoushaClient {
   /**
    * URL usable directly in `<img src>`: the token goes in the query (Jellyfin style),
    * since image tags can't send headers.
+   * `full` asks for the large (2560) variant instead of the default (1280) one.
    */
-  public imageUrl(imageId: string): string {
-    return this.url(`/images/${encodeURIComponent(imageId)}`, { api_key: this._token });
+  public imageUrl(imageId: string, full = false): string {
+    return this.url(`/images/${encodeURIComponent(imageId)}`, {
+      api_key: this._token,
+      full: full ? '1' : undefined
+    });
   }
 
   /**

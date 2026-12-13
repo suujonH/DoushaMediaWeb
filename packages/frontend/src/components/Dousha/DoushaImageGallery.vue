@@ -39,7 +39,7 @@
         @keydown.right.prevent="step(1)"
         @keydown.esc.prevent="viewerOpen = false">
         <img
-          :src="srcOf(current)"
+          :src="srcOf(current, true)"
           :alt="current.name"
           class="uno-max-h-full uno-max-w-full uno-select-none uno-object-contain"
           @click="step(1)">
@@ -96,12 +96,12 @@ const current = computed(() => images[currentIndex.value]);
 const viewer = useTemplateRef<HTMLElement>('viewer');
 
 /**
- * Image URL of an item (undefined when the item has no image yet)
+ * Image URL of an item (undefined when the item has no image yet); `full` selects the large variant
  */
-function srcOf(image: DoushaItem): string | undefined {
+function srcOf(image: DoushaItem, full = false): string | undefined {
   const id = getPrimaryImageId(image);
 
-  return id ? client.imageUrl(id) : undefined;
+  return id ? client.imageUrl(id, full) : undefined;
 }
 
 /**

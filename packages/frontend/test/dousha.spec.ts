@@ -88,6 +88,15 @@ describe('DoushaClient', () => {
       .toBe('https://s/dousha/v1/images/abc');
   });
 
+  test('imageUrl adds full=1 only when the large variant is requested', () => {
+    const client = new DoushaClient({ baseUrl: 'https://s', token: 'k' });
+
+    expect(client.imageUrl('abc', true)).toBe('https://s/dousha/v1/images/abc?api_key=k&full=1');
+    expect(client.imageUrl('abc', false)).toBe('https://s/dousha/v1/images/abc?api_key=k');
+    expect(new DoushaClient({ baseUrl: 'https://s' }).imageUrl('abc', true))
+      .toBe('https://s/dousha/v1/images/abc?full=1');
+  });
+
   test('getLibraries accepts a bare array', async () => {
     const libs = [{ id: '1', name: 'A', category: 'Photo', sortOrder: 0 }];
     const client = new DoushaClient({ baseUrl: 'https://s', fetch: () => Promise.resolve(jsonResponse(libs)) });
