@@ -16,23 +16,31 @@
       }" />
     <VMenu>
       <VList
-        :items="items"
-        @update:selected="model = innerModel[0]" />
+        v-model:selected="innerModel"
+        :items="items" />
     </VMenu>
   </VBtn>
 </template>
 
 <script setup lang="ts">
 import type { BaseItemDto, BaseItemKind } from '@jellyfin/sdk/lib/generated-client';
-import { computed, ref } from 'vue';
+import { computed } from 'vue';
 import { useTranslation } from 'i18next-vue';
 
 const { type } = defineProps<{
   type: BaseItemDto['CollectionType'];
 }>();
 
-const innerModel = ref<BaseItemKind[]>([]);
 const model = defineModel<BaseItemKind | undefined>({ required: true });
+/**
+ * The list works with an array of the selected values
+ */
+const innerModel = computed<BaseItemKind[]>({
+  get: () => model.value ? [model.value] : [],
+  set: ([newVal]) => {
+    model.value = newVal;
+  }
+});
 
 const { t } = useTranslation();
 
